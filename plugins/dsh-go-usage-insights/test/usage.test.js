@@ -40,15 +40,17 @@ const modelsPayload = {
   ],
 }
 
-test('OpenCode models are filtered by plan and projected from shared usage', () => {
+test('OpenCode models are filtered by plan, projected, and free ones listed last', () => {
   const go = parseOpenCodeModels(modelsPayload, 'go', 0)
-  assert.deepEqual(go.models.map((m) => m.id), ['glm-5.3', 'deepseek-v4-pro'])
+  assert.deepEqual(go.models.map((m) => m.id), ['glm-5.3', 'deepseek-v4-pro', 'free-chat'])
   assert.equal(go.freeCount, 1)
   assert.equal(go.truncated, false)
+  assert.equal(go.models[2].free, true)
+  assert.equal(go.models[0].free, undefined)
 
   const plus = parseOpenCodeModels(modelsPayload, 'go-plus', 50)
-  assert.deepEqual(plus.models.map((m) => m.limitUsd), [400, 60])
-  assert.deepEqual(plus.models.map((m) => m.remainingUsd), [200, 30])
+  assert.deepEqual(plus.models.map((m) => m.limitUsd), [400, 60, 0])
+  assert.deepEqual(plus.models.map((m) => m.remainingUsd), [200, 30, 0])
   assert.equal(money(plus.models[1].remainingUsd), '$30.00')
 })
 

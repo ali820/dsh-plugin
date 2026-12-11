@@ -1,6 +1,6 @@
 {
   "name": "dsh-go-usage-insights",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Usage insights for dsh-go: Kimi Code and OpenCode Go quota meters, per-window remaining and per-model projections.",
   "type": "module",
   "main": "lib/index.js",
@@ -32,13 +32,19 @@
   },
   "dshGo": {
     "v": 1,
-    "title": { "zh": "用量分析", "en": "Usage Insights" },
+    "title": {
+      "zh": "用量分析",
+      "en": "Usage Insights"
+    },
     "icon": "chart",
     "contributes": {
       "composer.tools": [
         {
           "id": "open-usage-insights",
-          "label": { "zh": "用量", "en": "Usage" },
+          "label": {
+            "zh": "用量",
+            "en": "Usage"
+          },
           "icon": "chart",
           "panel": "usage-insights"
         }
@@ -46,9 +52,17 @@
       "panels": [
         {
           "id": "usage-insights",
-          "title": { "zh": "用量分析", "en": "Usage insights" },
+          "title": {
+            "zh": "用量分析",
+            "en": "Usage insights"
+          },
           "icon": "chart",
-          "placement": ["chat.panel", "session.tab", "features", "plugin"],
+          "placement": [
+            "chat.panel",
+            "session.tab",
+            "features",
+            "plugin"
+          ],
           "presentation": "sheet"
         }
       ]

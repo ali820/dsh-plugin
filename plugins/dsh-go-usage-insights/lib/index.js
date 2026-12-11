@@ -71,13 +71,24 @@ function modelRows(snapshot, zh) {
   const result = snapshot?.opencode
   if (!result || result.state !== 'ok' || !result.models) return []
   const tone = result.usage?.monthly ? toneForRemaining(result.usage.monthly.percent) : 'info'
-  return result.models.models.map((model) => ({
-    title: model.name,
-    subtitle: zh ? `月额度 ${money(model.limitUsd)}` : `Limit ${money(model.limitUsd)}`,
-    trailing: zh ? `剩余 ${money(model.remainingUsd)}` : `${money(model.remainingUsd)} left`,
-    icon: 'model',
-    ...(tone === 'good' ? {} : { tone }),
-  }))
+  return result.models.models.map((model) => {
+    if (model.free) {
+      return {
+        title: model.name,
+        subtitle: zh ? '免费模型 · 不计入额度' : 'Free · not metered',
+        trailing: zh ? '免费' : 'Free',
+        icon: 'model',
+        tone: 'muted',
+      }
+    }
+    return {
+      title: model.name,
+      subtitle: zh ? `月额度 ${money(model.limitUsd)}` : `Limit ${money(model.limitUsd)}`,
+      trailing: zh ? `剩余 ${money(model.remainingUsd)}` : `${money(model.remainingUsd)} left`,
+      icon: 'model',
+      ...(tone === 'good' ? {} : { tone }),
+    }
+  })
 }
 
 function detailRows(snapshot, zh, plan) {
@@ -91,7 +102,10 @@ function detailRows(snapshot, zh, plan) {
   if (models) {
     rows.push({ label: zh ? '分模型' : 'Models', value: zh ? `共 ${models.total} 个付费模型` : `${models.total} paid models` })
     if (models.freeCount > 0) {
-      rows.push({ label: zh ? '免费模型' : 'Free models', value: zh ? `${models.freeCount} 个未计入额度` : `${models.freeCount} not counted` })
+      rows.push({
+        label: zh ? '免费模型' : 'Free models',
+        value: zh ? `${models.freeCount} 个，已列出且不计额度` : `${models.freeCount} listed, not metered`,
+      })
     }
     if (models.truncated) rows.push({ label: zh ? '显示' : 'Shown', value: zh ? '仅前 50 个' : 'First 50', tone: 'warn' })
   }

@@ -45,30 +45,40 @@ export function parseOpenCodeUsage(payload) {
  * Go covers a subset of the catalog: `go.monthly_usage[plan]` is the USD a model
  * may consume over the month. The allowance is shared, so a per-model figure is
  * a projection of what is left if that model alone is used from now on.
+ *
+ * Models Go does not meter (free / contributor tiers) are kept too, flagged as
+ * `free` and listed after the paid ones, so the panel can show the whole catalog.
  */
 export function parseOpenCodeModels(payload, plan, monthlyUsedPercent = 0) {
   const data = isRecord(payload) && Array.isArray(payload.data) ? payload.data : []
   const used = Math.max(0, Math.min(100, numberValue(monthlyUsedPercent) ?? 0))
-  const kept = []
-  let freeCount = 0
+  const paid = []
+  const free = []
   for (const model of data) {
     if (!isRecord(model) || model.type !== 'chat') continue
+    const id = typeof model.id === 'string' ? model.id : ''
+    const name = typeof model.name === 'string' && model.name ? model.name : String(model.id ?? '')
     const usage = isRecord(model.go) && isRecord(model.go.monthly_usage) ? model.go.monthly_usage : undefined
     const limitUsd = usage ? numberValue(usage[plan]) ?? 0 : 0
-    if (limitUsd <= 0) { freeCount += 1; continue }
-    kept.push({
-      id: typeof model.id === 'string' ? model.id : '',
-      name: typeof model.name === 'string' && model.name ? model.name : String(model.id ?? ''),
+    if (limitUsd <= 0) {
+      free.push({ id, name, limitUsd: 0, remainingUsd: 0, free: true })
+      continue
+    }
+    paid.push({
+      id,
+      name,
       limitUsd,
       remainingUsd: Math.round(limitUsd * (1 - used / 100) * 100) / 100,
     })
   }
-  kept.sort((a, b) => b.remainingUsd - a.remainingUsd || a.name.localeCompare(b.name))
+  paid.sort((a, b) => b.remainingUsd - a.remainingUsd || a.name.localeCompare(b.name))
+  free.sort((a, b) => a.name.localeCompare(b.name))
+  const models = [...paid, ...free]
   return {
-    models: kept.slice(0, MAX_MODELS),
-    total: kept.length,
-    freeCount,
-    truncated: kept.length > MAX_MODELS,
+    models: models.slice(0, MAX_MODELS),
+    total: paid.length,
+    freeCount: free.length,
+    truncated: models.length > MAX_MODELS,
   }
 }
 
